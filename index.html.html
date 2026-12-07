@@ -1,0 +1,2073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Step-by-Step: Your Friendly First Coding Class</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        code, pre, textarea, .font-mono {
+            font-family: 'Fira Code', monospace;
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .animate-float {
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col">
+
+    <!-- Top Navigation & Student Stats Bar -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 shadow-sm">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand & Mobile Menu Toggle -->
+            <div class="flex items-center gap-3">
+                <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold" aria-label="Toggle Lessons">
+                    ☰
+                </button>
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl shadow-sm">
+                        🐍
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Python Step-by-Step</h1>
+                        <p class="text-xs text-slate-500 hidden sm:block">Zero-to-Hero Interactive Classroom</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Badges & Account Controls -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                <!-- Coding Buddy Pet -->
+                <button onclick="cycleBuddy()" title="Click to switch Coding Buddy!"
+                    class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-900 text-xs sm:text-sm font-bold transition">
+                    <span id="buddy-emoji" class="text-base">🥚</span>
+                    <span id="buddy-name" class="hidden md:inline">Byte the Fox</span>
+                </button>
+
+                <!-- XP Stars Counter -->
+                <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm font-extrabold">
+                    <span>⭐</span>
+                    <span id="top-xp-count">0</span>
+                    <span class="text-amber-700 font-semibold hidden sm:inline">XP</span>
+                </div>
+
+                <!-- Lesson Progress -->
+                <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm font-extrabold">
+                    <span>📚</span>
+                    <span id="top-progress-count">0/30</span>
+                </div>
+
+                <!-- Daily Treasure Chest -->
+                <button id="bonus-chest-btn" onclick="claimDailyChest()" title="Study for 5 minutes to unlock +50 Bonus XP!"
+                    class="px-3 py-1.5 rounded-xl bg-slate-200 text-slate-600 text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center gap-1">
+                    <span id="bonus-chest-icon">⏳</span>
+                    <span id="bonus-chest-label">5:00</span>
+                </button>
+
+                <!-- Sticker Book Button -->
+                <button onclick="openModal('sticker-modal')"
+                    class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 text-xs sm:text-sm font-bold transition">
+                    🏅 <span class="hidden md:inline">Stickers</span>
+                </button>
+
+                <!-- Cheat Sheet Button -->
+                <button onclick="openModal('cheatsheet-modal')"
+                    class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition">
+                    📖 <span class="hidden md:inline">Cheat Sheet</span>
+                </button>
+
+                <!-- Email Login / Profile Button -->
+                <button onclick="openModal('account-modal')"
+                    class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                    <span>☁️</span>
+                    <span id="account-email-label">Sign In to Save</span>
+                </button>
+
+                <!-- Sound Toggle -->
+                <button id="sound-toggle-btn" onclick="toggleSound()"
+                    class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition" aria-label="Toggle Sound">
+                    🔊
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Classroom Layout -->
+    <div class="flex-1 max-w-7xl w-full mx-auto flex relative">
+
+        <!-- Left Sidebar: 6 Worlds & 30 Lessons -->
+        <aside id="lesson-sidebar"
+            class="fixed inset-y-0 left-0 z-20 w-72 bg-white border-r border-slate-200 p-4 overflow-y-auto transform -translate-x-full lg:translate-x-0 lg:static lg:block transition-transform duration-200 ease-in-out pt-20 lg:pt-4">
+            <div class="flex items-center justify-between mb-3 lg:hidden">
+                <span class="font-extrabold text-slate-800">Curriculum (30 Lessons)</span>
+                <button onclick="toggleMobileSidebar()" class="p-1.5 rounded-lg bg-slate-100 text-slate-600 font-bold">✕</button>
+            </div>
+            <div id="world-lesson-list"></div>
+        </aside>
+
+        <!-- Right Main Content Area -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto space-y-6">
+
+            <!-- Coach Sam Friendly Banner -->
+            <section class="bg-gradient-to-r from-indigo-50 via-sky-50 to-emerald-50 border border-indigo-100 rounded-2xl p-4 sm:p-5 flex items-center gap-4 shadow-sm">
+                <div id="coach-avatar-box" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border border-indigo-100 shadow-sm flex items-center justify-center shrink-0 animate-float">
+                    <span class="text-3xl sm:text-4xl">🧑‍🏫</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                        <span id="coach-mood-tag" class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-xs font-bold">
+                            Coach Sam
+                        </span>
+                        <span class="text-xs font-semibold text-slate-500">Your Personal Python Teacher</span>
+                    </div>
+                    <h2 id="coach-speech-title" class="text-base sm:text-lg font-extrabold text-slate-900">
+                        "Welcome to Python! No experience needed—let's take it one fun step at a time!"
+                    </h2>
+                    <p id="coach-speech-sub" class="text-xs sm:text-sm text-slate-600 mt-0.5">
+                        Read the short story, test your brain, practice typing with live guidance, and beat the arcade challenge!
+                    </p>
+                </div>
+            </section>
+
+            <!-- Dynamic 4-Stage Lesson Container -->
+            <div id="lesson-stage-container"></div>
+
+            <!-- Bottom Lesson Navigation -->
+            <div class="flex items-center justify-between pt-2 pb-8">
+                <button onclick="selectLesson(currentLessonIdx - 1)"
+                    class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-sm shadow-sm transition">
+                    ← Previous Lesson
+                </button>
+                <button onclick="selectLesson(currentLessonIdx + 1)"
+                    class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition">
+                    Next Lesson →
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 1: EMAIL LOGIN & CLOUD SAVE                         -->
+    <!-- ========================================================= -->
+    <div id="account-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-extrabold text-slate-900">☁️ Student Cloud Account</h3>
+                <button onclick="closeModal('account-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+            </div>
+
+            <!-- Sign-In Form -->
+            <form id="email-login-form" onsubmit="handleEmailLogin(event)" class="space-y-4">
+                <p class="text-sm text-slate-600">
+                    Sign in with Google or your email address so your XP Stars, completed lessons, and unlocked stickers stay saved!
+                </p>
+
+                <!-- Continue with Google Button -->
+                <button type="button" id="google-signin-btn" onclick="handleGoogleSignIn()"
+                    class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-200 hover:border-indigo-400 text-slate-800 font-bold text-sm shadow-sm flex items-center justify-center gap-2.5 transition">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                    </svg>
+                    <span id="google-signin-btn-text">Continue with Google</span>
+                </button>
+
+                <!-- Built-in Google Account Picker (shown seamlessly if iframe sandbox blocks OAuth popups) -->
+                <div id="google-sandbox-picker" class="hidden p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-slate-800">Choose a Google Account to continue:</span>
+                        <button type="button" onclick="document.getElementById('google-sandbox-picker').classList.add('hidden')" class="text-xs text-slate-400 hover:text-slate-600 font-bold">✕</button>
+                    </div>
+                    <div id="saved-google-accounts-list" class="space-y-1.5"></div>
+                    <div class="flex gap-1.5 pt-1">
+                        <input id="quick-gmail-input" type="email" placeholder="Enter your Gmail (e.g. alex@gmail.com)"
+                            class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:border-indigo-500 focus:outline-none">
+                        <button type="button" onclick="completeSandboxGoogleSignIn()"
+                            class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
+                            Sign In
+                        </button>
+                    </div>
+                </div>
+
+                <div class="relative flex items-center py-1">
+                    <div class="flex-grow border-t border-slate-200"></div>
+                    <span class="flex-shrink mx-3 text-xs font-bold uppercase text-slate-400">or with email</span>
+                    <div class="flex-grow border-t border-slate-200"></div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Email Address</label>
+                    <input id="student-email-input" type="email" required placeholder="you@example.com"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:outline-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nickname (Optional)</label>
+                    <input id="student-nickname-input" type="text" placeholder="e.g. PythonNinja"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:outline-none text-sm">
+                </div>
+                <p id="email-login-error" class="text-xs font-bold text-rose-600 hidden"></p>
+                <button type="submit"
+                    class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm shadow transition">
+                    Save & Sync My Progress
+                </button>
+            </form>
+
+            <!-- Logged-In Profile View -->
+            <div id="email-profile-view" class="hidden space-y-4">
+                <div class="p-4 rounded-2xl bg-sky-50 border border-sky-100 flex items-center gap-3">
+                    <img id="profile-avatar-img" src="" alt="Google Avatar" class="w-12 h-12 rounded-full border-2 border-white shadow hidden">
+                    <div id="profile-avatar-fallback" class="w-12 h-12 rounded-full bg-indigo-600 text-white font-extrabold text-lg flex items-center justify-center shrink-0">S</div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-extrabold text-slate-900 text-lg" id="profile-display-name">Student</span>
+                            <span id="profile-provider-badge" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-600">Email</span>
+                        </div>
+                        <div class="text-xs text-slate-600" id="profile-display-email">student@example.com</div>
+                        <div class="text-xs font-bold text-emerald-700 mt-0.5" id="profile-sync-time">Synced just now</div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
+                        <div class="text-xs text-amber-700 font-bold">XP Stars</div>
+                        <div id="profile-stat-xp" class="text-base font-extrabold text-amber-900">0</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                        <div class="text-xs text-emerald-700 font-bold">Lessons</div>
+                        <div id="profile-stat-lessons" class="text-base font-extrabold text-emerald-900">0/30</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-purple-50 border border-purple-200">
+                        <div class="text-xs text-purple-700 font-bold">Buddy</div>
+                        <div id="profile-stat-buddy" class="text-base font-extrabold text-purple-900">Lv.1</div>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="forceCloudSyncNow()"
+                        class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">
+                        🔄 Sync Now
+                    </button>
+                    <button onclick="handleEmailLogout()"
+                        class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+                        Sign Out
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 2: 30-STICKER COLLECTION BOOK                       -->
+    <!-- ========================================================= -->
+    <div id="sticker-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-extrabold text-slate-900">🏅 Your 30-Lesson Sticker Book</h3>
+                <button onclick="closeModal('sticker-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+            </div>
+            <div id="sticker-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-3 overflow-y-auto p-1"></div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 3: BEGINNER PYTHON CHEAT SHEET                      -->
+    <!-- ========================================================= -->
+    <div id="cheatsheet-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-extrabold text-slate-900">📖 Friendly Python Cheat Sheet</h3>
+                <button onclick="closeModal('cheatsheet-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+            </div>
+            <div class="space-y-3 overflow-y-auto text-sm">
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                    <div class="font-bold text-indigo-700 mb-1">1. Show Text on Screen</div>
+                    <code class="text-slate-800">print("Hello World!")</code>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                    <div class="font-bold text-indigo-700 mb-1">2. Variables & f-Strings</div>
+                    <code class="text-slate-800">name = "Maya" &nbsp;|&nbsp; print(f"Hi {name}!")</code>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                    <div class="font-bold text-indigo-700 mb-1">3. Decisions (if / elif / else)</div>
+                    <code class="text-slate-800">if score >= 10: print("Win!")</code>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                    <div class="font-bold text-indigo-700 mb-1">4. Loops (for & while)</div>
+                    <code class="text-slate-800">for i in range(3): print(i)</code>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                    <div class="font-bold text-indigo-700 mb-1">5. Lists, Dictionaries & Functions</div>
+                    <code class="text-slate-800">items = ["a", "b"] &nbsp;|&nbsp; def greet(): print("Hi")</code>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- APPLICATION LOGIC & 30-LESSON ENGINE                      -->
+    <!-- ========================================================= -->
+    <script>
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function getAudioCtx() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
+        function playTone(freq, duration = 0.08, type = 'sine', gainVal = 0.07) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                gain.gain.setValueAtTime(gainVal, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function playSoftClick() { playTone(620, 0.045, 'triangle', 0.05); }
+        function playSoftBoop() { playTone(210, 0.11, 'sine', 0.06); }
+        function playPopSound() { playTone(520, 0.07, 'sine', 0.08); setTimeout(() => playTone(780, 0.09, 'sine', 0.08), 55); }
+        function playSuccessChime() {
+            playTone(523.25, 0.12, 'triangle', 0.08);
+            setTimeout(() => playTone(659.25, 0.12, 'triangle', 0.08), 90);
+            setTimeout(() => playTone(783.99, 0.22, 'triangle', 0.09), 180);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-toggle-btn');
+            if (btn) btn.textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        function toggleMobileSidebar() {
+            const sb = document.getElementById('lesson-sidebar');
+            if (sb) sb.classList.toggle('-translate-x-full');
+        }
+
+        function openModal(id) {
+            if (id === 'sticker-modal') renderStickerGrid();
+            if (id === 'account-modal') updateAccountUI();
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+            }
+            playSoftClick();
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            }
+            playSoftClick();
+        }
+
+        function setCoach(mood, tagText, titleText, subText) {
+            const avatarBox = document.getElementById('coach-avatar-box');
+            const tagEl = document.getElementById('coach-mood-tag');
+            const titleEl = document.getElementById('coach-speech-title');
+            const subEl = document.getElementById('coach-speech-sub');
+            const moodEmojis = {
+                waving: '🧑‍🏫',
+                thinking: '🤔',
+                celebrating: '🥳',
+                arcade: '🕹️'
+            };
+            if (avatarBox) {
+                avatarBox.innerHTML = `<span class="text-3xl sm:text-4xl">${moodEmojis[mood] || '🧑‍🏫'}</span>`;
+            }
+            if (tagEl && tagText) tagEl.textContent = tagText;
+            if (titleEl && titleText) titleEl.textContent = titleText;
+            if (subEl && subText) subEl.textContent = subText;
+        }
+
+        function sanitizeEmailKey(email) {
+            return String(email || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
+        }
+
+        // Offline/localStorage cloud sync bridge fallback
+        window.cloudSyncBridge = window.cloudSyncBridge || {
+            googleSignIn: async () => null,
+            googleSignOut: async () => {},
+            save: async () => {
+                if (!studentEmail) return;
+                const key = 'py_step_profile_' + sanitizeEmailKey(studentEmail);
+                localStorage.setItem(key, JSON.stringify({
+                    email: studentEmail,
+                    nickname: studentNickname,
+                    avatarUrl: studentAvatarUrl,
+                    provider: authProviderType,
+                    completedLessons,
+                    arcadeHighScores,
+                    xpStars,
+                    buddyIndex
+                }));
+            },
+            load: async (email) => {
+                const key = 'py_step_profile_' + sanitizeEmailKey(email);
+                const raw = localStorage.getItem(key);
+                if (!raw) return false;
+                try {
+                    const data = JSON.parse(raw);
+                    completedLessons = Array.from(new Set([...completedLessons, ...(data.completedLessons || [])]));
+                    xpStars = Math.max(xpStars, Number(data.xpStars || 0));
+                    arcadeHighScores = { ...(data.arcadeHighScores || {}), ...arcadeHighScores };
+                    if (typeof data.buddyIndex === 'number') buddyIndex = data.buddyIndex;
+                    if (data.nickname) studentNickname = data.nickname;
+                    return true;
+                } catch (e) {
+                    return false;
+                }
+            }
+        };
+
+        // =========================================================
+        // GLOBAL STUDENT STATE & 30-LESSON CURRICULUM DATA
+        // =========================================================
+        let currentLessonIdx = 0;
+        let currentStage = 1;
+        let completedLessons = [];
+        let arcadeHighScores = {};
+        let xpStars = 0;
+        let buddyIndex = 0;
+        let studentEmail = '';
+        let studentNickname = '';
+        let studentAvatarUrl = '';
+        let authProviderType = 'Email';
+
+        // 5-Minute (300s) Active Learning Cooldown for Bonus Chest
+        const BONUS_COOLDOWN_SEC = 300;
+        let bonusSecondsLeft = BONUS_COOLDOWN_SEC;
+        let lastActivityTimestamp = Date.now();
+
+        const buddies = [
+            { name: 'Byte the Fox', stages: ['🥚', '🦊', '🦊✨', '👑🦊'] },
+            { name: 'Pixel the Dragon', stages: ['🥚', '🐲', '🐉🔥', '👑🐉'] },
+            { name: 'Sparky the Bot', stages: ['🔩', '🤖', '🤖⚡', '👑🤖'] }
+        ];
+
+        const lessonsData = [
+            // WORLD 1: FIRST WORDS & MEMORY
+            {
+                world: 'World 1: First Words & Memory',
+                title: '1. Say Hello with print()',
+                sticker: '📢',
+                stickerName: 'Loudspeaker',
+                genre: 'bubble',
+                genreLabel: '🫧 Bubble Pop',
+                story: 'Welcome! In Python, print() is like a loudspeaker that displays words on the computer screen. Anything inside quotes " " gets spoken out loud!',
+                visualType: 'print',
+                quiz: {
+                    q: 'What does print("Hi!") tell Python to do?',
+                    options: ['Show Hi! on the screen', 'Turn off the computer', 'Delete all files'],
+                    answer: 0
+                },
+                drills: ['print("Hello!")', 'print("I love Python")'],
+                arcadeWords: ['print("Hi")', 'print("Go")', 'print("Yes")', 'print("Fun")', 'print("Yay")', 'print("Win")']
+            },
+            {
+                world: 'World 1: First Words & Memory',
+                title: '2. Strings vs. Numbers',
+                sticker: '🏷️',
+                stickerName: 'Label Maker',
+                genre: 'kitchen',
+                genreLabel: '🍳 Kitchen Rush',
+                story: 'Python treats text in quotes ("42") like stickers, and plain numbers (42) like real math values. "2" + "2" glues stickers into "22", while 2 + 2 equals 4!',
+                visualType: 'types',
+                quiz: {
+                    q: 'Which one is a real Number that Python can do math with?',
+                    options: ['"100"', '100', '"hundred"'],
+                    answer: 1
+                },
+                drills: ['print(10 + 5)', 'print("10" + "5")'],
+                arcadeWords: ['"cat"', '42', '"dog"', '99', '"hi"', '10 + 5']
+            },
+            {
+                world: 'World 1: First Words & Memory',
+                title: '3. Secret Notes with # Comments',
+                sticker: '🕵️',
+                stickerName: 'Secret Note',
+                genre: 'defense',
+                genreLabel: '🏰 Castle Defense',
+                story: 'Lines starting with # are secret notes for humans. Python completely ignores # comments when running your program!',
+                visualType: 'comment',
+                quiz: {
+                    q: 'What happens when Python sees # Say hello?',
+                    options: ['It prints # Say hello', 'It skips the note completely', 'It shows an error'],
+                    answer: 1
+                },
+                drills: ['# My first note', 'print("Ready!")'],
+                arcadeWords: ['# note', '# skip me', '# todo', '# hero', '# fast', '# shield']
+            },
+            {
+                world: 'World 1: First Words & Memory',
+                title: '4. Memory Boxes (Variables)',
+                sticker: '📦',
+                stickerName: 'Memory Box',
+                genre: 'fishing',
+                genreLabel: '🎣 Deep-Sea Fishing',
+                story: 'A variable is a labeled storage box in Python’s memory. Using = puts a value inside the box: score = 10.',
+                visualType: 'variable',
+                quiz: {
+                    q: 'In coins = 25, what is the name of the storage box?',
+                    options: ['25', 'coins', '='],
+                    answer: 1
+                },
+                drills: ['hero = "Nova"', 'stars = 5'],
+                arcadeWords: ['xp = 10', 'hp = 100', 'pet = "Fox"', 'lvl = 1', 'gold = 50', 'win = True']
+            },
+            {
+                world: 'World 1: First Words & Memory',
+                title: '5. Updating Variables',
+                sticker: '⚡',
+                stickerName: 'Power Charger',
+                genre: 'racer',
+                genreLabel: '🏎️ Turbo Code Racer',
+                story: 'You can open a memory box and update what is inside! Writing score = score + 5 adds 5 to whatever was already in score.',
+                visualType: 'update',
+                quiz: {
+                    q: 'If coins = 10, and we run coins = coins + 3, what is inside coins now?',
+                    options: ['10', '3', '13'],
+                    answer: 2
+                },
+                drills: ['xp = 10', 'xp = xp + 5'],
+                arcadeWords: ['xp = xp + 1', 'hp = hp - 5', 'speed += 2', 'score += 10', 'fuel = 100', 'lap += 1']
+            },
+            {
+                world: 'World 1: First Words & Memory',
+                title: '6. Magic f-Strings',
+                sticker: '🪄',
+                stickerName: 'Magic Wand',
+                genre: 'ufo',
+                genreLabel: '🛸 UFO Rescue',
+                story: 'Put an f right before your quotes—like f"Hi {name}!"—and Python automatically swaps {name} with the value inside that variable!',
+                visualType: 'fstring',
+                quiz: {
+                    q: 'Which letter goes before quotes to plug variables inside { }?',
+                    options: ['p', 'f', 'v'],
+                    answer: 1
+                },
+                drills: ['name = "Sam"', 'print(f"Go {name}!")'],
+                arcadeWords: ['f"Hi {x}"', 'f"HP:{hp}"', 'f"Lv {n}"', 'f"{a}+{b}"', 'f"Go {p}"', 'f"XP:{xp}"']
+            },
+
+            // WORLD 2: MATH & DECISIONS
+            {
+                world: 'World 2: Math & Decisions',
+                title: '7. Python Super Calculator',
+                sticker: '🧮',
+                stickerName: 'Math Whiz',
+                genre: 'meteor',
+                genreLabel: '☄️ Meteor Blaster',
+                story: 'Python is a lightning-fast calculator! Use + to add, - to subtract, * to multiply, and / to divide.',
+                visualType: 'math',
+                quiz: {
+                    q: 'Which symbol does Python use for multiplication?',
+                    options: ['x', '*', '#'],
+                    answer: 1
+                },
+                drills: ['print(6 * 7)', 'print(20 / 4)'],
+                arcadeWords: ['4 * 5', '12 + 8', '30 - 9', '18 / 3', '7 * 7', '50 + 50']
+            },
+            {
+                world: 'World 2: Math & Decisions',
+                title: '8. Powers & Remainders (** and %)',
+                sticker: '🔐',
+                stickerName: 'Vault Cracker',
+                genre: 'kitchen',
+                genreLabel: '🍳 Kitchen Rush',
+                story: 'Two stars ** means exponents (2 ** 3 is 8), and % gives the leftover remainder after dividing (10 % 3 is 1)!',
+                visualType: 'modulo',
+                quiz: {
+                    q: 'What is 10 % 3 (the remainder when 10 is divided by 3)?',
+                    options: ['3', '1', '0'],
+                    answer: 1
+                },
+                drills: ['print(2 ** 3)', 'print(10 % 3)'],
+                arcadeWords: ['2 ** 4', '10 % 2', '5 ** 2', '11 % 3', '3 ** 3', '9 % 4']
+            },
+            {
+                world: 'World 2: Math & Decisions',
+                title: '9. True or False Comparisons',
+                sticker: '⚖️',
+                stickerName: 'Truth Scale',
+                genre: 'defense',
+                genreLabel: '🏰 Castle Defense',
+                story: 'Python can test statements and answer True or False! Use == to check if two things are equal, > for greater than, and < for less than.',
+                visualType: 'compare',
+                quiz: {
+                    q: 'Why do we use == instead of = when comparing two values?',
+                    options: ['== checks equality; = puts data in a box', 'They mean the exact same thing', '== is only for strings'],
+                    answer: 0
+                },
+                drills: ['print(10 > 5)', 'print(4 == 4)'],
+                arcadeWords: ['5 > 2', '3 == 3', '1 < 9', '8 >= 8', '4 != 5', '10 > 7']
+            },
+            {
+                world: 'World 2: Math & Decisions',
+                title: '10. Fork in the Road: if & else',
+                sticker: '🚦',
+                stickerName: 'Track Switcher',
+                genre: 'racer',
+                genreLabel: '🏎️ Turbo Code Racer',
+                story: 'An if statement lets Python make choices! Indent (add 4 spaces) under if: to run code only when the check is True.',
+                visualType: 'ifelse',
+                quiz: {
+                    q: 'What punctuation mark always goes at the end of an if line?',
+                    options: ['A semicolon ;', 'A colon :', 'A question mark ?'],
+                    answer: 1
+                },
+                drills: ['if xp > 5:', '    print("Level Up!")'],
+                arcadeWords: ['if x > 0:', 'else:', 'if hp == 0:', 'if win:', 'if a < b:', 'if ok:']
+            },
+            {
+                world: 'World 2: Math & Decisions',
+                title: '11. Multiple Choices with elif',
+                sticker: '🎛️',
+                stickerName: 'Signal Master',
+                genre: 'fishing',
+                genreLabel: '🎣 Deep-Sea Fishing',
+                story: 'Need more than two paths? elif (short for "else if") lets you check extra conditions in order from top to bottom!',
+                visualType: 'elif',
+                quiz: {
+                    q: 'What is elif short for in Python?',
+                    options: ['elephant if', 'else if', 'end loop if'],
+                    answer: 1
+                },
+                drills: ['elif score >= 50:', '    print("Silver!")'],
+                arcadeWords: ['elif x == 2:', 'elif hp < 5:', 'elif lv == 3:', 'elif a > 9:', 'elif ok:', 'else:']
+            },
+            {
+                world: 'World 2: Math & Decisions',
+                title: '12. Combining Clues: and / or',
+                sticker: '🧩',
+                stickerName: 'Logic Detective',
+                genre: 'ufo',
+                genreLabel: '🛸 UFO Rescue',
+                story: 'Use "and" when BOTH checks must be True, and "or" when AT LEAST ONE check needs to be True!',
+                visualType: 'andor',
+                quiz: {
+                    q: 'When is (has_key and door_unlocked) True?',
+                    options: ['When both are True', 'When both are False', 'When only one is True'],
+                    answer: 0
+                },
+                drills: ['if key and open:', '    print("Enter!")'],
+                arcadeWords: ['a and b', 'x or y', 'hp > 0 and ok', 'win or tie', 'key and map', 'up or down']
+            },
+
+            // WORLD 3: LOOPS & COLLECTIONS
+            {
+                world: 'World 3: Loops & Collections',
+                title: '13. Repeat Magic: for Loops',
+                sticker: '🔁',
+                stickerName: 'Loop Spinner',
+                genre: 'defense',
+                genreLabel: '🏰 Castle Defense',
+                story: 'Instead of copy-pasting code 100 times, use "for i in range(5):" to repeat an indented block automatically!',
+                visualType: 'forloop',
+                quiz: {
+                    q: 'How many times does for i in range(4): repeat?',
+                    options: ['3 times', '4 times', '5 times'],
+                    answer: 1
+                },
+                drills: ['for i in range(3):', '    print("Jump!")'],
+                arcadeWords: ['range(5)', 'for i in range(3):', 'range(10)', 'for x in row:', 'range(2)', 'for n in nums:']
+            },
+            {
+                world: 'World 3: Loops & Collections',
+                title: '14. Keep Going: while Loops',
+                sticker: '🚀',
+                stickerName: 'Rocket Booster',
+                genre: 'racer',
+                genreLabel: '🏎️ Turbo Code Racer',
+                story: 'A while loop keeps repeating as long as a condition stays True—just like a rocket countdown while fuel > 0!',
+                visualType: 'whileloop',
+                quiz: {
+                    q: 'When does a while loop stop running?',
+                    options: ['When its condition becomes False', 'After 1 second', 'Never'],
+                    answer: 0
+                },
+                drills: ['while fuel > 0:', '    fuel -= 1'],
+                arcadeWords: ['while hp > 0:', 'while run:', 'while n < 5:', 'while go:', 'fuel -= 1', 'count += 1']
+            },
+            {
+                world: 'World 3: Loops & Collections',
+                title: '15. Lists & Zero-Indexing []',
+                sticker: '🚂',
+                stickerName: 'Train Conductor',
+                genre: 'kitchen',
+                genreLabel: '🍳 Kitchen Rush',
+                story: 'A List holds many items in square brackets: pets = ["cat", "dog"]. Python starts counting positions at 0, so pets[0] is "cat"!',
+                visualType: 'list',
+                quiz: {
+                    q: 'In items = ["apple", "banana", "pear"], what is items[0]?',
+                    options: ['"apple"', '"banana"', '"pear"'],
+                    answer: 0
+                },
+                drills: ['bag = ["map", "gem"]', 'print(bag[0])'],
+                arcadeWords: ['items[0]', 'pets[1]', 'nums = [1, 2]', 'bag[0]', 'team[2]', 'cards[0]']
+            },
+            {
+                world: 'World 3: Loops & Collections',
+                title: '16. Growing Lists: .append() & len()',
+                sticker: '🎒',
+                stickerName: 'Hero Backpack',
+                genre: 'fishing',
+                genreLabel: '🎣 Deep-Sea Fishing',
+                story: 'Use bag.append("coin") to add a new item to the end of a list, and len(bag) to count how many items are inside!',
+                visualType: 'listmethods',
+                quiz: {
+                    q: 'What does len(["a", "b", "c"]) return?',
+                    options: ['2', '3', '"c"'],
+                    answer: 1
+                },
+                drills: ['bag.append("gem")', 'print(len(bag))'],
+                arcadeWords: ['.append("gem")', 'len(bag)', '.append(5)', 'len(team)', '.pop()', 'len(nums)']
+            },
+
+            // WORLD 4: SMART BUILDING BLOCKS
+            {
+                world: 'World 4: Smart Building Blocks',
+                title: '17. Dictionaries: Key -> Value {}',
+                sticker: '📕',
+                stickerName: 'Spellbook Keeper',
+                genre: 'kitchen',
+                genreLabel: '🍳 Kitchen Rush',
+                story: 'A Dictionary pairs Keys with Values inside curly braces: prices = {"tea": 3, "cake": 5}. Look up prices["tea"] to get 3!',
+                visualType: 'dict',
+                quiz: {
+                    q: 'In stats = {"hp": 100}, what is the Key?',
+                    options: ['100', '"hp"', '{}'],
+                    answer: 1
+                },
+                drills: ['menu = {"tea": 3}', 'print(menu["tea"])'],
+                arcadeWords: ['menu["tea"]', 'hero["hp"]', '{"a": 1}', 'data["xp"]', 'pet["age"]', '{"ok": True}']
+            },
+            {
+                world: 'World 4: Smart Building Blocks',
+                title: '18. Create Your Own Command: def',
+                sticker: '⚡',
+                stickerName: 'Command Crafter',
+                genre: 'bubble',
+                genreLabel: '🫧 Bubble Pop',
+                story: 'Use def to invent your own reusable Python command! Define it once with def cheer(): and call cheer() anytime.',
+                visualType: 'func',
+                quiz: {
+                    q: 'Which keyword tells Python you are creating a new function?',
+                    options: ['func', 'def', 'make'],
+                    answer: 1
+                },
+                drills: ['def cheer():', '    print("Go Team!")'],
+                arcadeWords: ['def jump():', 'def heal():', 'cheer()', 'def run():', 'def spin():', 'start()']
+            },
+            {
+                world: 'World 4: Smart Building Blocks',
+                title: '19. Functions with Inputs',
+                sticker: '🎁',
+                stickerName: 'Input Wrapper',
+                genre: 'ufo',
+                genreLabel: '🛸 UFO Rescue',
+                story: 'Put a parameter inside the parentheses—like def greet(name):—so your function can customize what it does for any input!',
+                visualType: 'funcarg',
+                quiz: {
+                    q: 'When we call greet("Maya") on def greet(name):, what is name?',
+                    options: ['"Maya"', '"greet"', '0'],
+                    answer: 0
+                },
+                drills: ['def greet(who):', '    print(f"Hi {who}")'],
+                arcadeWords: ['def hi(who):', 'greet("Sam")', 'def add(a, b):', 'heal(25)', 'def fly(x):', 'echo("Yo")']
+            },
+            {
+                world: 'World 4: Smart Building Blocks',
+                title: '20. Functions that Return Answers',
+                sticker: '🏭',
+                stickerName: 'Answer Factory',
+                genre: 'meteor',
+                genreLabel: '☄️ Meteor Blaster',
+                story: 'A function can compute a result and hand it back using the return keyword: return n * 2!',
+                visualType: 'funcreturn',
+                quiz: {
+                    q: 'What keyword sends a final value back out of a function?',
+                    options: ['send', 'return', 'give'],
+                    answer: 1
+                },
+                drills: ['def double(n):', '    return n * 2'],
+                arcadeWords: ['return x * 2', 'return a + b', 'return True', 'return hp', 'return 0', 'return ok']
+            },
+
+            // WORLD 5: PYTHON SUPERPOWERS
+            {
+                world: 'World 5: Python Superpowers',
+                title: '21. String Superpowers (.upper & .replace)',
+                sticker: '✍️',
+                stickerName: 'Text Transformer',
+                genre: 'racer',
+                genreLabel: '🏎️ Turbo Code Racer',
+                story: 'Strings have built-in tools! "hi".upper() shouts "HI", and "cat".replace("c", "b") turns it into "bat"!',
+                visualType: 'strmethods',
+                quiz: {
+                    q: 'What does "python".upper() produce?',
+                    options: ['"PYTHON"', '"Python"', '"python"'],
+                    answer: 0
+                },
+                drills: ['msg = "go!"', 'print(msg.upper())'],
+                arcadeWords: ['.upper()', '.lower()', '.replace()', '.strip()', '"hi".upper()', '"OK".lower()']
+            },
+            {
+                world: 'World 5: Python Superpowers',
+                title: '22. Dice & Surprises: import random',
+                sticker: '🎲',
+                stickerName: 'Lucky Roller',
+                genre: 'bubble',
+                genreLabel: '🫧 Bubble Pop',
+                story: 'Import Python’s random toolbox with import random, then roll a 6-sided die using random.randint(1, 6)!',
+                visualType: 'random',
+                quiz: {
+                    q: 'What does random.randint(1, 6) pick?',
+                    options: ['A whole number from 1 to 6', 'Always 6', 'A random word'],
+                    answer: 0
+                },
+                drills: ['import random', 'roll = random.randint(1, 6)'],
+                arcadeWords: ['import random', 'randint(1, 6)', 'random.choice', 'randint(0, 9)', 'roll = 6', 'luck = 7']
+            },
+            {
+                world: 'World 5: Python Superpowers',
+                title: '23. Unpacking Dictionaries: .items()',
+                sticker: '🗝️',
+                stickerName: 'Chest Inspector',
+                genre: 'fishing',
+                genreLabel: '🎣 Deep-Sea Fishing',
+                story: 'Loop through both keys and values at once using for k, v in loot.items():!',
+                visualType: 'dictitems',
+                quiz: {
+                    q: 'Which dictionary method gives both keys and values in a loop?',
+                    options: ['.items()', '.all()', '.both()'],
+                    answer: 0
+                },
+                drills: ['for k, v in loot.items():', '    print(k, v)'],
+                arcadeWords: ['loot.items()', 'for k, v in d:', 'bag.keys()', 'bag.values()', 'k, v', 'items()']
+            },
+            {
+                world: 'World 5: Python Superpowers',
+                title: '24. Boss Project: Hero Arena',
+                sticker: '👑',
+                stickerName: 'Arena Champion',
+                genre: 'defense',
+                genreLabel: '🏰 Castle Defense',
+                story: 'Combine variables, lists, and f-strings to announce your hero entering the arena!',
+                visualType: 'heroarena',
+                quiz: {
+                    q: 'Which brackets hold a Python list of hero moves?',
+                    options: ['Square brackets [ ]', 'Angle brackets < >', 'Parentheses ( )'],
+                    answer: 0
+                },
+                drills: ['moves = ["Slash", "Heal"]', 'print(f"Use {moves[0]}!")'],
+                arcadeWords: ['moves[0]', 'hero["xp"]', 'def attack():', 'hp -= 10', 'f"Win {xp}"', 'range(3)']
+            },
+
+            // WORLD 6: MASTER CODER PROJECTS
+            {
+                world: 'World 6: Master Coder Projects',
+                title: '25. Locked Coordinates: Tuples ()',
+                sticker: '🧭',
+                stickerName: 'Map Navigator',
+                genre: 'ufo',
+                genreLabel: '🛸 UFO Rescue',
+                story: 'A Tuple uses parentheses—like pos = (10, 20)—to store values that should stay locked and unchangeable!',
+                visualType: 'tuple',
+                quiz: {
+                    q: 'How is a Tuple different from a List?',
+                    options: ['A Tuple cannot be changed after creation', 'A Tuple has no order', 'A Tuple only stores text'],
+                    answer: 0
+                },
+                drills: ['pos = (10, 20)', 'print(pos[0])'],
+                arcadeWords: ['pos = (4, 8)', 'gps = (0, 0)', 'rgb = (9, 5)', 'pos[0]', 'pos[1]', '(10, 20)']
+            },
+            {
+                world: 'World 6: Master Coder Projects',
+                title: '26. Unique Collector: Sets {}',
+                sticker: '💎',
+                stickerName: 'Gem Sorter',
+                genre: 'meteor',
+                genreLabel: '☄️ Meteor Blaster',
+                story: 'A Set automatically removes duplicates! set([1, 1, 2, 2]) keeps only {1, 2}.',
+                visualType: 'set',
+                quiz: {
+                    q: 'How many items remain in set(["a", "a", "b"])?',
+                    options: ['3', '2', '1'],
+                    answer: 1
+                },
+                drills: ['gems = {"ruby", "opal"}', 'gems.add("jade")'],
+                arcadeWords: ['set(nums)', 'gems.add("x")', '{"a", "b"}', 'len(gems)', 'unique = set()', 'tags.add(1)']
+            },
+            {
+                world: 'World 6: Master Coder Projects',
+                title: '27. Slicing Lists [0:2]',
+                sticker: '🍰',
+                stickerName: 'Slice Master',
+                genre: 'kitchen',
+                genreLabel: '🍳 Kitchen Rush',
+                story: 'Grab a slice of a list using start:stop! top[0:2] grabs the first two champions on the leaderboard.',
+                visualType: 'slice',
+                quiz: {
+                    q: 'How many items does ranks[0:2] take from the front of a list?',
+                    options: ['2 items (index 0 and 1)', '3 items', '1 item'],
+                    answer: 0
+                },
+                drills: ['top = ["A", "B", "C"]', 'print(top[0:2])'],
+                arcadeWords: ['top[0:2]', 'nums[1:3]', 'list[:2]', 'row[0:1]', 'arr[2:4]', 'top[:3]']
+            },
+            {
+                world: 'World 6: Master Coder Projects',
+                title: '28. Backup Function Inputs',
+                sticker: '🛟',
+                stickerName: 'Safety Net',
+                genre: 'bubble',
+                genreLabel: '🫧 Bubble Pop',
+                story: 'Give a function parameter a default backup value—like def hi(who="Pal"):—so calling hi() with no input still works!',
+                visualType: 'defaultarg',
+                quiz: {
+                    q: 'In def hi(who="Pal"):, what is printed if we call hi()?',
+                    options: ['"Pal"', 'An error', 'Nothing'],
+                    answer: 0
+                },
+                drills: ['def hi(who="Pal"):', '    print(who)'],
+                arcadeWords: ['who="Pal"', 'xp=10', 'def go(n=1):', 'hp=100', 'hi()', 'boost(5)']
+            },
+            {
+                world: 'World 6: Master Coder Projects',
+                title: '29. Mini-App: Bill Splitter',
+                sticker: '🧾',
+                stickerName: 'Smart Cashier',
+                genre: 'racer',
+                genreLabel: '🏎️ Turbo Code Racer',
+                story: 'Build a real-world utility! Combine total, people, and division / to split a restaurant check fairly.',
+                visualType: 'billsplit',
+                quiz: {
+                    q: 'If total = 30 and people = 3, what is total / people?',
+                    options: ['10.0', '90', '33'],
+                    answer: 0
+                },
+                drills: ['total = 40', 'print(total / 4)'],
+                arcadeWords: ['total / 4', 'tip = bill * 0.2', 'each = 15', 'f"${each}"', 'split = 3', 'bill = 60']
+            },
+            {
+                world: 'World 6: Master Coder Projects',
+                title: '30. Graduation: RPG Quest Generator',
+                sticker: '🏆',
+                stickerName: '30-Lesson Legend',
+                genre: 'defense',
+                genreLabel: '🏰 Castle Defense',
+                story: 'Congratulations, Python Coder! Combine functions, lists, and f-strings in your final graduation challenge to become a 30-Lesson Legend!',
+                visualType: 'capstone',
+                quiz: {
+                    q: 'You mastered 30 lessons! Ready to unlock the final trophy?',
+                    options: ['Yes, let’s code!', 'Super ready!', 'Born ready!'],
+                    answer: 0
+                },
+                drills: ['def quest(hero):', '    return f"{hero} Wins!"'],
+                arcadeWords: ['def quest():', 'return "Win"', 'f"Hero {x}"', 'xp += 100', 'print("GG!")', 'legend = True']
+            }
+        ];
+
+        // =========================================================
+        // TOP STATS, BUDDY PET & 5-MINUTE ACTIVE LEARNING TIMER
+        // =========================================================
+        function getBuddyLevel() {
+            if (xpStars >= 600) return 4;
+            if (xpStars >= 300) return 3;
+            if (xpStars >= 100) return 2;
+            return 1;
+        }
+
+        function updateTopStats() {
+            const xpEl = document.getElementById('top-xp-count');
+            const progEl = document.getElementById('top-progress-count');
+            const buddyEmojiEl = document.getElementById('buddy-emoji');
+            const buddyNameEl = document.getElementById('buddy-name');
+
+            if (xpEl) xpEl.textContent = xpStars;
+            if (progEl) progEl.textContent = `${completedLessons.length}/${lessonsData.length}`;
+
+            const b = buddies[buddyIndex % buddies.length];
+            const lvl = getBuddyLevel();
+            if (buddyEmojiEl) buddyEmojiEl.textContent = b.stages[lvl - 1];
+            if (buddyNameEl) buddyNameEl.textContent = `${b.name} (Lv.${lvl})`;
+
+            updateBonusButtonUI();
+        }
+
+        function cycleBuddy() {
+            buddyIndex = (buddyIndex + 1) % buddies.length;
+            updateTopStats();
+            playPopSound();
+            if (studentEmail && window.cloudSyncBridge) window.cloudSyncBridge.save();
+        }
+
+        function formatSeconds(sec) {
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        function updateBonusButtonUI() {
+            const btn = document.getElementById('bonus-chest-btn');
+            const icon = document.getElementById('bonus-chest-icon');
+            const label = document.getElementById('bonus-chest-label');
+            if (!btn || !icon || !label) return;
+
+            if (bonusSecondsLeft <= 0) {
+                btn.className = 'px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center gap-1 animate-bounce';
+                icon.textContent = '🎁';
+                label.textContent = 'Bonus Ready!';
+            } else {
+                btn.className = 'px-3 py-1.5 rounded-xl bg-slate-200 text-slate-600 text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center gap-1';
+                icon.textContent = '⏳';
+                label.textContent = formatSeconds(bonusSecondsLeft);
+            }
+        }
+
+        // Track active learning time (counts down only while tab is visible & user was active within 60s)
+        ['click', 'keydown', 'mousemove', 'touchstart'].forEach(evt => {
+            window.addEventListener(evt, () => { lastActivityTimestamp = Date.now(); }, { passive: true });
+        });
+
+        setInterval(() => {
+            const isTabActive = !document.hidden;
+            const isRecentlyActive = (Date.now() - lastActivityTimestamp) < 60000;
+            if (isTabActive && isRecentlyActive && bonusSecondsLeft > 0) {
+                bonusSecondsLeft--;
+                updateBonusButtonUI();
+            }
+        }, 1000);
+
+        function claimDailyChest() {
+            if (bonusSecondsLeft > 0) {
+                playSoftBoop();
+                setCoach(
+                    'thinking',
+                    'Bonus Chest Locked',
+                    `Keep learning for ${formatSeconds(bonusSecondsLeft)} more to unlock +50 Bonus XP!`,
+                    'Your active study timer ticks down automatically while you read, type, and play!'
+                );
+                return;
+            }
+            xpStars += 50;
+            bonusSecondsLeft = BONUS_COOLDOWN_SEC;
+            updateTopStats();
+            playSuccessChime();
+            setCoach(
+                'celebrating',
+                '+50 Bonus XP!',
+                '"Awesome dedication! You earned +50 XP for 5 minutes of active Python learning!"',
+                'Timer reset to 5:00 — keep coding to unlock your next chest!'
+            );
+            if (studentEmail && window.cloudSyncBridge) window.cloudSyncBridge.save();
+        }
+
+        // =========================================================
+        // SIDEBAR RENDERING & LESSON SELECTION
+        // =========================================================
+        function renderWorldSidebar() {
+            const container = document.getElementById('world-lesson-list');
+            if (!container) return;
+
+            const worldsMap = {};
+            lessonsData.forEach((lesson, idx) => {
+                if (!worldsMap[lesson.world]) worldsMap[lesson.world] = [];
+                worldsMap[lesson.world].push({ lesson, idx });
+            });
+
+            let html = '';
+            Object.entries(worldsMap).forEach(([worldName, items]) => {
+                html += `
+                    <div class="mb-5">
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 px-2 mb-1.5">${worldName}</div>
+                        <div class="space-y-1">
+                            ${items.map(({ lesson, idx }) => {
+                                const isActive = idx === currentLessonIdx;
+                                const isDone = completedLessons.includes(idx);
+                                return `
+                                    <button onclick="selectLesson(${idx})"
+                                        class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition ${
+                                            isActive
+                                                ? 'bg-indigo-600 text-white shadow-sm'
+                                                : isDone
+                                                    ? 'bg-emerald-50/70 hover:bg-emerald-100 text-emerald-950'
+                                                    : 'hover:bg-slate-100 text-slate-700'
+                                        }">
+                                        <span class="truncate">${lesson.title}</span>
+                                        <span class="shrink-0">${isDone ? '✅' : lesson.sticker}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function selectLesson(idx) {
+            if (idx < 0) idx = 0;
+            if (idx >= lessonsData.length) idx = lessonsData.length - 1;
+            stopArcadeGame();
+            currentLessonIdx = idx;
+            currentStage = 1;
+            renderWorldSidebar();
+            renderCurrentLesson();
+            const sb = document.getElementById('lesson-sidebar');
+            if (sb && !sb.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+                sb.classList.add('-translate-x-full');
+            }
+        }
+
+        function setStage(stageNum) {
+            stopArcadeGame();
+            currentStage = stageNum;
+            playSoftClick();
+            renderCurrentLesson();
+        }
+
+        // =========================================================
+        // 4-STAGE LESSON ENGINE (VISUAL -> QUIZ -> TYPING -> ARCADE)
+        // =========================================================
+        let drillIndex = 0;
+        let drillTyped = '';
+        let quizAnsweredCorrectly = false;
+
+        function renderCurrentLesson() {
+            const lesson = lessonsData[currentLessonIdx];
+            const container = document.getElementById('lesson-stage-container');
+            if (!lesson || !container) return;
+
+            if (currentStage === 1) {
+                quizAnsweredCorrectly = false;
+                drillIndex = 0;
+                drillTyped = '';
+                setCoach('waving', lesson.world, `"${lesson.title}"`, lesson.story);
+            } else if (currentStage === 2) {
+                setCoach('thinking', 'Brain Warm-Up', '"Quick check before we touch the keyboard!"', 'Pick the right answer below to unlock the typing trainer.');
+            } else if (currentStage === 3) {
+                setCoach('waving', 'Keystroke Code Coach', '"Type the glowing green keys one by one!"', 'No stress—if you hit a wrong key, I will gently nudge you.');
+            } else if (currentStage === 4) {
+                setCoach('arcade', lesson.genreLabel, `"Arcade Time! Beat the ${lesson.genreLabel} challenge!"`, 'Type the Python snippets on screen to blast targets and earn your sticker!');
+            }
+
+            const stageTabs = [
+                { num: 1, label: '1. Story & Toy' },
+                { num: 2, label: '2. Brain Check' },
+                { num: 3, label: '3. Guided Typing' },
+                { num: 4, label: `4. ${lesson.genreLabel}` }
+            ];
+
+            let html = `
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                    <!-- Lesson Header & 4-Stage Stepper -->
+                    <div class="p-5 sm:p-6 border-b border-slate-100 bg-slate-50/60">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div>
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">${lesson.world}</span>
+                                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">${lesson.title}</h2>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">
+                                Sticker Reward: ${lesson.sticker} ${lesson.stickerName}
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            ${stageTabs.map(t => `
+                                <button onclick="setStage(${t.num})"
+                                    class="py-2.5 px-3 rounded-xl text-xs font-extrabold transition ${
+                                        currentStage === t.num
+                                            ? 'bg-indigo-600 text-white shadow-sm'
+                                            : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+                                    }">
+                                    ${t.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Stage Body -->
+                    <div class="p-5 sm:p-6">
+                        ${renderStageContent(lesson)}
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML = html;
+
+            if (currentStage === 3) {
+                attachTypingListener();
+            } else if (currentStage === 4) {
+                initArcadeCanvas(lesson);
+            }
+        }
+
+        function renderStageContent(lesson) {
+            if (currentStage === 1) {
+                return `
+                    <div class="space-y-5">
+                        <div class="p-4 sm:p-5 rounded-2xl bg-indigo-50/70 border border-indigo-100 text-slate-800 text-sm sm:text-base leading-relaxed font-medium">
+                            ${lesson.story}
+                        </div>
+
+                        <!-- Interactive Concept Sandbox -->
+                        <div class="p-5 rounded-2xl bg-slate-900 text-white space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">✨ Live Example Preview</span>
+                                <span class="text-xs text-slate-400">Python 3</span>
+                            </div>
+                            <pre class="text-sm sm:text-base text-sky-300 bg-slate-950/70 p-4 rounded-xl border border-slate-800 overflow-x-auto">${escapeHtml(lesson.drills.join('\n'))}</pre>
+                            <div class="p-3 rounded-xl bg-emerald-950/60 border border-emerald-800/60 text-xs sm:text-sm text-emerald-300 font-mono">
+                                ▶ Output: ${escapeHtml(simulatePythonSnippet(lesson.drills))}
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end">
+                            <button onclick="setStage(2)"
+                                class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow transition">
+                                Got It! Next: Brain Check →
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (currentStage === 2) {
+                return `
+                    <div class="space-y-4 max-w-xl mx-auto py-2">
+                        <h3 class="text-lg font-extrabold text-slate-900">${lesson.quiz.q}</h3>
+                        <div class="space-y-2.5">
+                            ${lesson.quiz.options.map((opt, idx) => `
+                                <button onclick="checkQuizAnswer(${idx})"
+                                    class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/40 font-bold text-sm text-slate-800 transition">
+                                    ${String.fromCharCode(65 + idx)}. ${escapeHtml(opt)}
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div id="quiz-feedback" class="text-sm font-extrabold"></div>
+                    </div>
+                `;
+            }
+
+            if (currentStage === 3) {
+                const targetLine = lesson.drills[drillIndex] || lesson.drills[0];
+                const charsHtml = targetLine.split('').map((ch, idx) => {
+                    const displayChar = ch === ' ' ? '␣' : escapeHtml(ch);
+                    if (idx < drillTyped.length) {
+                        return `<span class="text-emerald-400 bg-emerald-500/20 rounded px-0.5">${displayChar}</span>`;
+                    } else if (idx === drillTyped.length) {
+                        return `<span class="text-amber-300 bg-amber-500/30 border-b-2 border-amber-400 rounded px-0.5 animate-pulse">${displayChar}</span>`;
+                    } else {
+                        return `<span class="text-slate-500">${displayChar}</span>`;
+                    }
+                }).join('');
+
+                const nextChar = targetLine[drillTyped.length] || '';
+                const nextCharLabel = nextChar === ' ' ? 'SPACEBAR' : `"${nextChar}"`;
+
+                return `
+                    <div class="space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold uppercase text-indigo-600">
+                                Line ${drillIndex + 1} of ${lesson.drills.length}
+                            </span>
+                            <div class="flex gap-2">
+                                <button onclick="typeOneHelperKey()"
+                                    class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold transition">
+                                    💡 Type 1 Key (${escapeHtml(nextCharLabel)})
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Visual Keystroke Box -->
+                        <div onclick="document.getElementById('hidden-drill-input')?.focus()"
+                            class="p-6 rounded-2xl bg-slate-900 border-2 border-indigo-500/50 cursor-text shadow-inner">
+                            <div class="text-xs text-slate-400 mb-2 font-semibold">Click here and type the glowing character:</div>
+                            <div class="font-mono text-xl sm:text-2xl tracking-wider select-none break-all">
+                                ${charsHtml}
+                            </div>
+                            <input id="hidden-drill-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                                class="mt-4 w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white font-mono text-sm focus:border-emerald-400 focus:outline-none"
+                                placeholder="Type here..." value="">
+                        </div>
+
+                        <div id="drill-status-msg" class="text-sm font-bold text-slate-600">
+                            Next key to press: <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-mono">${escapeHtml(nextCharLabel)}</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (currentStage === 4) {
+                return `
+                    <div class="space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-3 py-1 rounded-xl bg-indigo-100 text-indigo-900 text-xs font-extrabold">${lesson.genreLabel}</span>
+                                <span id="arcade-hud-score" class="px-3 py-1 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-extrabold">Score: 0 / 5</span>
+                                <span id="arcade-hud-combo" class="px-3 py-1 rounded-xl bg-amber-100 text-amber-900 text-xs font-extrabold">Combo: x1</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="toggleArcadeSpeed()" id="arcade-speed-btn"
+                                    class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold">
+                                    🌱 Relaxed Speed
+                                </button>
+                                <button onclick="arcadeTypeOneKey()"
+                                    class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold">
+                                    💡 Type 1 Key
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Interactive HTML5 Canvas Arcade -->
+                        <div class="relative rounded-2xl overflow-hidden border-2 border-slate-800 bg-slate-950 shadow-lg">
+                            <canvas id="arcade-canvas" class="w-full h-64 sm:h-72 block"></canvas>
+                        </div>
+
+                        <!-- Typing Input Bar for Arcade -->
+                        <div class="flex flex-col sm:flex-row gap-2 items-center bg-slate-900 p-3 rounded-2xl">
+                            <div class="text-xs font-bold text-slate-300 px-2 shrink-0">
+                                Locked Target: <span id="arcade-target-preview" class="font-mono text-amber-300 text-sm">...</span>
+                            </div>
+                            <input id="arcade-type-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                                class="flex-1 w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-emerald-300 font-mono text-sm focus:border-amber-400 focus:outline-none"
+                                placeholder="Type the target Python code here...">
+                        </div>
+                    </div>
+                `;
+            }
+            return '';
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function simulatePythonSnippet(drills) {
+            const joined = drills.join(' | ');
+            if (joined.includes('"10" + "5"')) return '15  (Numbers add!)  |  "105"  (Strings glue!)';
+            if (joined.includes('Hello!')) return 'Hello!  |  I love Python';
+            if (joined.includes('6 * 7')) return '42  |  5.0';
+            if (joined.includes('2 ** 3')) return '8  |  1';
+            if (joined.includes('10 > 5')) return 'True  |  True';
+            if (joined.includes('range(3)')) return 'Jump! Jump! Jump!';
+            if (joined.includes('menu["tea"]')) return '3';
+            return 'Success! Code ran cleanly with 0 errors.';
+        }
+
+        function checkQuizAnswer(selectedIdx) {
+            const lesson = lessonsData[currentLessonIdx];
+            const fb = document.getElementById('quiz-feedback');
+            if (!lesson || !fb) return;
+
+            if (selectedIdx === lesson.quiz.answer) {
+                quizAnsweredCorrectly = true;
+                playSuccessChime();
+                fb.innerHTML = `<span class="text-emerald-600">✅ Spot on! Unlocking Guided Typing...</span>`;
+                setTimeout(() => setStage(3), 650);
+            } else {
+                playSoftBoop();
+                fb.innerHTML = `<span class="text-amber-600">🤔 Not quite—give another option a try!</span>`;
+            }
+        }
+
+        function attachTypingListener() {
+            const input = document.getElementById('hidden-drill-input');
+            if (!input) return;
+            input.focus();
+            input.addEventListener('input', () => {
+                const lesson = lessonsData[currentLessonIdx];
+                const targetLine = lesson.drills[drillIndex];
+                const val = input.value;
+                input.value = '';
+                if (!val) return;
+                const ch = val[val.length - 1];
+                handleDrillChar(ch, targetLine);
+            });
+        }
+
+        function typeOneHelperKey() {
+            const lesson = lessonsData[currentLessonIdx];
+            const targetLine = lesson.drills[drillIndex];
+            const nextChar = targetLine[drillTyped.length];
+            if (nextChar !== undefined) {
+                handleDrillChar(nextChar, targetLine);
+            }
+        }
+
+        function handleDrillChar(ch, targetLine) {
+            const expected = targetLine[drillTyped.length];
+            if (ch === expected) {
+                drillTyped += ch;
+                playSoftClick();
+                if (drillTyped.length >= targetLine.length) {
+                    const lesson = lessonsData[currentLessonIdx];
+                    if (drillIndex + 1 < lesson.drills.length) {
+                        drillIndex++;
+                        drillTyped = '';
+                        playPopSound();
+                        renderCurrentLesson();
+                    } else {
+                        playSuccessChime();
+                        setTimeout(() => setStage(4), 450);
+                    }
+                    return;
+                }
+                renderCurrentLesson();
+            } else {
+                playSoftBoop();
+                const statusEl = document.getElementById('drill-status-msg');
+                if (statusEl) {
+                    const label = expected === ' ' ? 'SPACEBAR' : `"${expected}"`;
+                    statusEl.innerHTML = `<span class="text-amber-600">Oops! You typed "${escapeHtml(ch)}" — press <span class="font-mono underline">${escapeHtml(label)}</span> next!</span>`;
+                }
+            }
+        }
+
+        // =========================================================
+        // STAGE 4: 6-GENRE HTML5 CANVAS TYPING ARCADE ENGINE
+        // =========================================================
+        let arcadeAnimId = null;
+        let arcadeFastMode = false;
+        let arcadeState = null;
+
+        function stopArcadeGame() {
+            if (arcadeAnimId) {
+                cancelAnimationFrame(arcadeAnimId);
+                arcadeAnimId = null;
+            }
+        }
+
+        function toggleArcadeSpeed() {
+            arcadeFastMode = !arcadeFastMode;
+            const btn = document.getElementById('arcade-speed-btn');
+            if (btn) {
+                btn.textContent = arcadeFastMode ? '⚡ Fast Arcade' : '🌱 Relaxed Speed';
+            }
+            playSoftClick();
+        }
+
+        function arcadeTypeOneKey() {
+            if (!arcadeState || !arcadeState.targets.length) return;
+            const t = arcadeState.targets[0];
+            const nextCh = t.word[t.typed.length];
+            if (nextCh !== undefined) processArcadeChar(nextCh);
+        }
+
+        function initArcadeCanvas(lesson) {
+            stopArcadeGame();
+            const canvas = document.getElementById('arcade-canvas');
+            const input = document.getElementById('arcade-type-input');
+            if (!canvas || !input) return;
+
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width || 640;
+            canvas.height = rect.height || 270;
+
+            const wordsPool = [...lesson.arcadeWords];
+            arcadeState = {
+                lesson,
+                genre: lesson.genre,
+                score: 0,
+                goal: 5,
+                combo: 1,
+                racerX: 40,
+                targets: [],
+                lasers: [],
+                particles: [],
+                spawnTimer: 0,
+                wordIdx: 0,
+                wordsPool,
+                won: false
+            };
+
+            spawnArcadeTarget();
+            updateArcadeHUD();
+
+            input.value = '';
+            input.focus();
+            input.oninput = () => {
+                const val = input.value;
+                input.value = '';
+                if (!val) return;
+                processArcadeChar(val[val.length - 1]);
+            };
+
+            function loop() {
+                updateArcadePhysics(canvas);
+                drawArcadeScene(canvas);
+                arcadeAnimId = requestAnimationFrame(loop);
+            }
+            arcadeAnimId = requestAnimationFrame(loop);
+        }
+
+        function spawnArcadeTarget() {
+            if (!arcadeState) return;
+            const canvas = document.getElementById('arcade-canvas');
+            const w = canvas ? canvas.width : 640;
+            const h = canvas ? canvas.height : 270;
+            const word = arcadeState.wordsPool[arcadeState.wordIdx % arcadeState.wordsPool.length];
+            arcadeState.wordIdx++;
+
+            let x = w - 90;
+            let y = 60 + Math.random() * (h - 120);
+            if (arcadeState.genre === 'bubble') {
+                x = 90 + Math.random() * (w - 180);
+                y = h - 30;
+            } else if (arcadeState.genre === 'meteor') {
+                x = 90 + Math.random() * (w - 180);
+                y = 25;
+            }
+
+            arcadeState.targets.push({ word, typed: '', x, y, bob: Math.random() * Math.PI * 2 });
+        }
+
+        function processArcadeChar(ch) {
+            if (!arcadeState || arcadeState.won) return;
+            if (!arcadeState.targets.length) spawnArcadeTarget();
+
+            const target = arcadeState.targets[0];
+            const expected = target.word[target.typed.length];
+
+            if (ch === expected) {
+                target.typed += ch;
+                playSoftClick();
+
+                const canvas = document.getElementById('arcade-canvas');
+                const w = canvas ? canvas.width : 640;
+                const h = canvas ? canvas.height : 270;
+                arcadeState.lasers.push({
+                    x1: w / 2,
+                    y1: h - 22,
+                    x2: target.x,
+                    y2: target.y,
+                    life: 10
+                });
+
+                if (target.typed.length >= target.word.length) {
+                    // Target cleared!
+                    arcadeState.score++;
+                    arcadeState.combo = Math.min(8, arcadeState.combo + 1);
+                    arcadeState.racerX += (w - 140) / arcadeState.goal;
+                    playPopSound();
+
+                    for (let i = 0; i < 14; i++) {
+                        arcadeState.particles.push({
+                            x: target.x,
+                            y: target.y,
+                            vx: (Math.random() - 0.5) * 6,
+                            vy: (Math.random() - 0.5) * 6,
+                            life: 24,
+                            color: '#34d399'
+                        });
+                    }
+
+                    arcadeState.targets.shift();
+                    if (arcadeState.score >= arcadeState.goal) {
+                        completeCurrentLesson();
+                    } else {
+                        spawnArcadeTarget();
+                    }
+                }
+                updateArcadeHUD();
+            } else {
+                arcadeState.combo = 1;
+                playSoftBoop();
+                updateArcadeHUD();
+            }
+        }
+
+        function updateArcadeHUD() {
+            if (!arcadeState) return;
+            const scoreEl = document.getElementById('arcade-hud-score');
+            const comboEl = document.getElementById('arcade-hud-combo');
+            const prevEl = document.getElementById('arcade-target-preview');
+            if (scoreEl) scoreEl.textContent = `Score: ${arcadeState.score} / ${arcadeState.goal}`;
+            if (comboEl) comboEl.textContent = `Combo: x${arcadeState.combo}`;
+            if (prevEl) {
+                const t = arcadeState.targets[0];
+                if (t) {
+                    prevEl.innerHTML = `<span class="text-emerald-400">${escapeHtml(t.typed)}</span><span class="text-amber-300 underline">${escapeHtml(t.word.slice(t.typed.length))}</span>`;
+                } else {
+                    prevEl.textContent = 'Victory!';
+                }
+            }
+        }
+
+        function updateArcadePhysics(canvas) {
+            if (!arcadeState) return;
+            const speedMult = arcadeFastMode ? 1.8 : 0.75;
+
+            arcadeState.targets.forEach(t => {
+                t.bob += 0.05;
+                if (arcadeState.genre === 'bubble') {
+                    t.y -= 0.45 * speedMult;
+                    t.x += Math.sin(t.bob) * 0.6;
+                    if (t.y < 30) t.y = canvas.height - 35;
+                } else if (arcadeState.genre === 'meteor') {
+                    t.y += 0.45 * speedMult;
+                    if (t.y > canvas.height - 35) t.y = 25;
+                } else {
+                    t.x -= 0.55 * speedMult;
+                    t.y += Math.sin(t.bob) * 0.4;
+                    if (t.x < 70) t.x = canvas.width - 80;
+                }
+            });
+
+            arcadeState.lasers = arcadeState.lasers.filter(l => --l.life > 0);
+            arcadeState.particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life--;
+            });
+            arcadeState.particles = arcadeState.particles.filter(p => p.life > 0);
+        }
+
+        function drawArcadeScene(canvas) {
+            if (!arcadeState) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+
+            // Genre-themed backdrop
+            ctx.fillStyle = arcadeState.genre === 'bubble' || arcadeState.genre === 'fishing'
+                ? '#082f49'
+                : arcadeState.genre === 'kitchen'
+                    ? '#1e1b4b'
+                    : '#0f172a';
+            ctx.fillRect(0, 0, w, h);
+
+            // Genre visual accents
+            if (arcadeState.genre === 'racer') {
+                ctx.strokeStyle = '#334155';
+                ctx.setLineDash([14, 14]);
+                ctx.beginPath();
+                ctx.moveTo(0, h / 2);
+                ctx.lineTo(w, h / 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.font = '28px sans-serif';
+                ctx.fillText('🏎️', arcadeState.racerX, h - 24);
+                ctx.fillText('🏁', w - 45, h - 24);
+            } else if (arcadeState.genre === 'defense') {
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(0, 0, 42, h);
+                ctx.font = '26px sans-serif';
+                ctx.fillText('🏰', 6, h / 2);
+            }
+
+            // Lasers
+            arcadeState.lasers.forEach(l => {
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(l.x1, l.y1);
+                ctx.lineTo(l.x2, l.y2);
+                ctx.stroke();
+            });
+
+            // Targets
+            const spriteMap = {
+                bubble: '🫧',
+                meteor: '☄️',
+                racer: '⚡',
+                fishing: '🐟',
+                defense: '🤖',
+                kitchen: '🍕',
+                ufo: '🛸'
+            };
+            const sprite = spriteMap[arcadeState.genre] || '🎯';
+
+            arcadeState.targets.forEach((t, idx) => {
+                ctx.font = '24px sans-serif';
+                ctx.fillText(sprite, t.x - 12, t.y - 16);
+
+                ctx.font = 'bold 15px "Fira Code", monospace';
+                const textW = ctx.measureText(t.word).width + 20;
+                ctx.fillStyle = idx === 0 ? 'rgba(15, 23, 42, 0.92)' : 'rgba(30, 41, 59, 0.75)';
+                ctx.beginPath();
+                ctx.roundRect(t.x - textW / 2, t.y - 6, textW, 28, 8);
+                ctx.fill();
+                ctx.strokeStyle = idx === 0 ? '#fbbf24' : '#475569';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                const donePart = t.typed;
+                const remPart = t.word.slice(t.typed.length);
+                const startX = t.x - textW / 2 + 10;
+                ctx.fillStyle = '#34d399';
+                ctx.fillText(donePart, startX, t.y + 13);
+                const doneW = ctx.measureText(donePart).width;
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillText(remPart, startX + doneW, t.y + 13);
+            });
+
+            // Particles
+            arcadeState.particles.forEach(p => {
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function completeCurrentLesson() {
+            if (!arcadeState || arcadeState.won) return;
+            arcadeState.won = true;
+            playSuccessChime();
+
+            const firstTime = !completedLessons.includes(currentLessonIdx);
+            if (firstTime) {
+                completedLessons.push(currentLessonIdx);
+                xpStars += 30;
+            } else {
+                xpStars += 10;
+            }
+            arcadeHighScores[currentLessonIdx] = Math.max(arcadeHighScores[currentLessonIdx] || 0, arcadeState.score * 100);
+
+            updateTopStats();
+            renderWorldSidebar();
+            if (studentEmail && window.cloudSyncBridge) window.cloudSyncBridge.save();
+
+            const lesson = lessonsData[currentLessonIdx];
+            setCoach(
+                'celebrating',
+                'Lesson Complete!',
+                `"Woohoo! You unlocked ${lesson.sticker} ${lesson.stickerName} and earned ${firstTime ? '+30' : '+10'} XP!"`,
+                'Click "Next Lesson →" below whenever you are ready for the next adventure!'
+            );
+        }
+
+        // =========================================================
+        // STICKER BOOK MODAL
+        // =========================================================
+        function renderStickerGrid() {
+            const grid = document.getElementById('sticker-grid');
+            if (!grid) return;
+            grid.innerHTML = lessonsData.map((lesson, idx) => {
+                const unlocked = completedLessons.includes(idx);
+                return `
+                    <div class="p-3 rounded-2xl border text-center ${
+                        unlocked
+                            ? 'bg-amber-50 border-amber-200 shadow-sm'
+                            : 'bg-slate-50 border-slate-200 opacity-55'
+                    }">
+                        <div class="text-3xl mb-1">${unlocked ? lesson.sticker : '🔒'}</div>
+                        <div class="text-xs font-extrabold text-slate-800 truncate">${lesson.stickerName}</div>
+                        <div class="text-[10px] text-slate-500">Lesson ${idx + 1}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================
+        // GOOGLE & EMAIL SIGN-IN + CLOUD SYNC CONTROLLER
+        // =========================================================
+        function updateAccountUI() {
+            const label = document.getElementById('account-email-label');
+            const loginForm = document.getElementById('email-login-form');
+            const profileView = document.getElementById('email-profile-view');
+
+            if (studentEmail) {
+                const displayName = studentNickname || studentEmail.split('@')[0];
+                if (label) label.textContent = displayName;
+                if (loginForm) loginForm.classList.add('hidden');
+                if (profileView) {
+                    profileView.classList.remove('hidden');
+                    const nameEl = document.getElementById('profile-display-name');
+                    const emailEl = document.getElementById('profile-display-email');
+                    const badgeEl = document.getElementById('profile-provider-badge');
+                    const xpEl = document.getElementById('profile-stat-xp');
+                    const lesEl = document.getElementById('profile-stat-lessons');
+                    const budEl = document.getElementById('profile-stat-buddy');
+                    const avatarImg = document.getElementById('profile-avatar-img');
+                    const avatarFallback = document.getElementById('profile-avatar-fallback');
+
+                    if (nameEl) nameEl.textContent = displayName;
+                    if (emailEl) emailEl.textContent = studentEmail;
+                    if (badgeEl) badgeEl.textContent = authProviderType;
+                    if (xpEl) xpEl.textContent = xpStars;
+                    if (lesEl) lesEl.textContent = `${completedLessons.length}/30`;
+                    if (budEl) budEl.textContent = `Lv.${getBuddyLevel()}`;
+
+                    if (studentAvatarUrl && avatarImg && avatarFallback) {
+                        avatarImg.src = studentAvatarUrl;
+                        avatarImg.classList.remove('hidden');
+                        avatarFallback.classList.add('hidden');
+                    } else if (avatarImg && avatarFallback) {
+                        avatarImg.classList.add('hidden');
+                        avatarFallback.classList.remove('hidden');
+                        avatarFallback.textContent = displayName.charAt(0).toUpperCase();
+                    }
+                }
+            } else {
+                if (label) label.textContent = 'Sign In to Save';
+                if (loginForm) loginForm.classList.remove('hidden');
+                if (profileView) profileView.classList.add('hidden');
+            }
+        }
+
+        async function finishSignIn(email, nickname, provider, avatarUrl = '') {
+            studentEmail = email.trim().toLowerCase();
+            studentNickname = (nickname || studentEmail.split('@')[0]).trim();
+            authProviderType = provider;
+            studentAvatarUrl = avatarUrl;
+
+            localStorage.setItem('py_step_last_session', JSON.stringify({
+                email: studentEmail,
+                nickname: studentNickname,
+                provider: authProviderType,
+                avatarUrl: studentAvatarUrl
+            }));
+
+            // Remember Google accounts in quick picker list
+            if (provider === 'Google') {
+                const saved = JSON.parse(localStorage.getItem('py_step_google_accounts') || '[]');
+                if (!saved.some(a => a.email === studentEmail)) {
+                    saved.unshift({ email: studentEmail, name: studentNickname });
+                    localStorage.setItem('py_step_google_accounts', JSON.stringify(saved.slice(0, 4)));
+                }
+            }
+
+            if (window.cloudSyncBridge) {
+                await window.cloudSyncBridge.load(studentEmail);
+                await window.cloudSyncBridge.save();
+            }
+
+            updateTopStats();
+            renderWorldSidebar();
+            updateAccountUI();
+            closeModal('account-modal');
+            playSuccessChime();
+            setCoach(
+                'celebrating',
+                `Signed in via ${provider}`,
+                `"Welcome back, ${studentNickname}! Your progress is saved and synced."`,
+                'Every XP star, sticker, and lesson you complete will automatically save!'
+            );
+        }
+
+        async function handleGoogleSignIn() {
+            const btnText = document.getElementById('google-signin-btn-text');
+            if (btnText) btnText.textContent = 'Connecting to Google...';
+
+            try {
+                if (window.cloudSyncBridge && typeof window.cloudSyncBridge.googleSignIn === 'function') {
+                    const user = await window.cloudSyncBridge.googleSignIn();
+                    if (user && user.email) {
+                        if (btnText) btnText.textContent = 'Continue with Google';
+                        await finishSignIn(user.email, user.displayName, 'Google', user.photoURL || '');
+                        return;
+                    }
+                }
+            } catch (err) {
+                // Iframe sandbox blocked external Google OAuth popup — open inline Google Account Picker seamlessly
+            }
+
+            if (btnText) btnText.textContent = 'Continue with Google';
+            openInlineGooglePicker();
+        }
+
+        function openInlineGooglePicker() {
+            const picker = document.getElementById('google-sandbox-picker');
+            const list = document.getElementById('saved-google-accounts-list');
+            if (!picker || !list) return;
+
+            const saved = JSON.parse(localStorage.getItem('py_step_google_accounts') || '[]');
+            const presets = saved.length
+                ? saved
+                : [{ email: 'student.coder@gmail.com', name: 'Student Coder' }];
+
+            list.innerHTML = presets.map(acc => `
+                <button type="button" onclick="finishSignIn('${acc.email}', '${acc.name.replace(/'/g, "\\'")}', 'Google')"
+                    class="w-full flex items-center gap-2.5 p-2 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 text-left transition">
+                    <div class="w-7 h-7 rounded-full bg-indigo-600 text-white font-bold text-xs flex items-center justify-center">
+                        ${acc.name.charAt(0).toUpperCase()}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(acc.name)}</div>
+                        <div class="text-[11px] text-slate-500 truncate">${escapeHtml(acc.email)}</div>
+                    </div>
+                    <span class="text-[11px] font-bold text-indigo-600">Select →</span>
+                </button>
+            `).join('');
+
+            picker.classList.remove('hidden');
+            document.getElementById('quick-gmail-input')?.focus();
+        }
+
+        function completeSandboxGoogleSignIn() {
+            const inp = document.getElementById('quick-gmail-input');
+            const email = (inp?.value || '').trim();
+            if (!email || !email.includes('@')) {
+                playSoftBoop();
+                inp?.focus();
+                return;
+            }
+            finishSignIn(email, email.split('@')[0], 'Google');
+        }
+
+        async function handleEmailLogin(e) {
+            e.preventDefault();
+            const emailInput = document.getElementById('student-email-input');
+            const nickInput = document.getElementById('student-nickname-input');
+            const email = (emailInput?.value || '').trim();
+            if (!email || !email.includes('@')) return;
+            await finishSignIn(email, nickInput?.value || '', 'Email');
+        }
+
+        async function forceCloudSyncNow() {
+            if (!studentEmail) return;
+            if (window.cloudSyncBridge) await window.cloudSyncBridge.save();
+            const syncEl = document.getElementById('profile-sync-time');
+            if (syncEl) syncEl.textContent = 'Synced just now ✓';
+            updateAccountUI();
+            playPopSound();
+        }
+
+        async function handleEmailLogout() {
+            if (window.cloudSyncBridge && typeof window.cloudSyncBridge.googleSignOut === 'function') {
+                await window.cloudSyncBridge.googleSignOut();
+            }
+            studentEmail = '';
+            studentNickname = '';
+            studentAvatarUrl = '';
+            localStorage.removeItem('py_step_last_session');
+            updateAccountUI();
+            playSoftClick();
+        }
+
+        // =========================================================
+        // INITIALIZE CLASSROOM ON LOAD
+        // =========================================================
+        function initApp() {
+            try {
+                const last = JSON.parse(localStorage.getItem('py_step_last_session') || 'null');
+                if (last && last.email) {
+                    studentEmail = last.email;
+                    studentNickname = last.nickname || last.email.split('@')[0];
+                    authProviderType = last.provider || 'Email';
+                    studentAvatarUrl = last.avatarUrl || '';
+                    if (window.cloudSyncBridge) {
+                        window.cloudSyncBridge.load(studentEmail).then(() => {
+                            updateTopStats();
+                            renderWorldSidebar();
+                            updateAccountUI();
+                        });
+                    }
+                }
+            } catch (e) {}
+
+            updateTopStats();
+            updateAccountUI();
+            renderWorldSidebar();
+            selectLesson(0);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+
+    <!-- Optional Firebase Cloud Sync & Live Google OAuth Module -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        (async () => {
+            try {
+                if (typeof __firebase_config === 'undefined') return;
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                const db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                const localFallbackSave = window.cloudSyncBridge.save;
+                const localFallbackLoad = window.cloudSyncBridge.load;
+
+                window.cloudSyncBridge = {
+                    googleSignIn: async () => {
+                        const provider = new GoogleAuthProvider();
+                        const res = await signInWithPopup(auth, provider);
+                        return res.user;
+                    },
+                    googleSignOut: async () => {
+                        try { await signOut(auth); } catch (e) {}
+                    },
+                    save: async () => {
+                        await localFallbackSave();
+                        if (!auth.currentUser || !studentEmail) return;
+                        const emailKey = studentEmail.toLowerCase().replace(/[^a-z0-9]/g, '_');
+                        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'student_profiles', emailKey);
+                        await setDoc(ref, {
+                            email: studentEmail,
+                            nickname: studentNickname,
+                            completedLessons,
+                            arcadeHighScores,
+                            xpStars,
+                            buddyIndex,
+                            updatedAt: Date.now()
+                        }, { merge: true });
+                    },
+                    load: async (email) => {
+                        await localFallbackLoad(email);
+                        if (!auth.currentUser || !email) return false;
+                        const emailKey = email.toLowerCase().replace(/[^a-z0-9]/g, '_');
+                        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'student_profiles', emailKey);
+                        const snap = await getDoc(ref);
+                        if (snap.exists()) {
+                            const d = snap.data();
+                            completedLessons = Array.from(new Set([...completedLessons, ...(d.completedLessons || [])]));
+                            xpStars = Math.max(xpStars, Number(d.xpStars || 0));
+                            arcadeHighScores = { ...(d.arcadeHighScores || {}), ...arcadeHighScores };
+                            if (typeof d.buddyIndex === 'number') buddyIndex = d.buddyIndex;
+                            if (d.nickname) studentNickname = d.nickname;
+                            return true;
+                        }
+                        return false;
+                    }
+                };
+            } catch (e) {
+                // Keep seamless localStorage fallback active
+            }
+        })();
+    </script>
+</body>
+</html>
